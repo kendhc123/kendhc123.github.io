@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8faf9">
+  <meta name="description" content="성남시 아동수당과 성남사랑상품권 가맹점을 한 지도에서 찾아보세요.">
+  <title>성남 사용처 지도</title>
+  <link rel="stylesheet" href="./vendor/leaflet.css">
+  <link rel="stylesheet" href="./vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./vendor/leaflet.js"></script>
+  <script defer src="./vendor/maplibre-gl.js"></script>
+  <script defer src="./vendor/maplibre-gl-leaflet.js"></script>
+  <script defer src="./vendor/supercluster.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 11v9h16v-9M3 8l2-4h14l2 4v2c0 2-3 3-4.5.5-1 2-3.5 2-4.5 0-1 2-3.5 2-4.5 0C6 13 3 12 3 10V8Zm0 0h18M10 20v-5h4v5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon"><svg><use href="#i-pin"/></svg></span><h1>성남 사용처 지도</h1></div>
+    <button type="button" id="info-button" class="plain"><svg><use href="#i-info"/></svg> 데이터 안내</button>
+  </header>
+  <main>
+    <aside class="sidebar" aria-label="가맹점 검색 및 결과">
+      <section class="filters" aria-label="검색 조건">
+        <h2>가맹점 찾기</h2>
+        <p class="intro">아동수당과 성남사랑상품권 사용처를 한곳에서.</p>
+        <label class="search"><svg><use href="#i-search"/></svg><input id="search" type="search" autocomplete="off" aria-label="가맹점 이름, 업종 또는 주소" placeholder="가게 이름, 업종 또는 주소 검색"></label>
+        <div class="segments" role="group" aria-label="결제수단">
+          <button type="button" data-mode="0" aria-pressed="true">전체</button>
+          <button type="button" data-mode="1" aria-pressed="false">아동수당</button>
+          <button type="button" data-mode="2" aria-pressed="false">성남사랑상품권</button>
+          <button type="button" data-mode="3" aria-pressed="false">둘 다</button>
+        </div>
+        <div class="selects">
+          <label><span class="sr-only">지역</span><select id="district"><option value="">성남시 전체</option><option>분당구</option><option>수정구</option><option>중원구</option></select></label>
+          <label><span class="sr-only">업종</span><select id="category"><option value="">모든 업종</option></select></label>
+          <label id="method-control" hidden><span class="sr-only">상품권 결제 방식</span><select id="method"><option value="">지류·모바일</option><option>지류</option><option>모바일</option></select></label>
+        </div>
+      </section>
+      <section class="results" aria-label="검색 결과">
+        <div class="result-header"><h2 id="result-title">이 지도 주변</h2><span id="count" aria-live="polite">불러오는 중</span></div>
+        <div id="results" class="result-list"></div>
+      </section>
+    </aside>
+    <section class="map-panel" aria-label="지도">
+      <div id="map" aria-label="성남시 가맹점 위치"></div>
+      <div class="map-label"><svg><use href="#i-layers"/></svg><span id="map-status">성남시 전체</span></div>
+      <div class="map-controls">
+        <button type="button" id="locate" title="내 위치" aria-label="내 위치"><svg><use href="#i-target"/></svg></button>
+        <div class="zoom"><button type="button" id="zoom-in" aria-label="확대">+</button><button type="button" id="zoom-out" aria-label="축소">−</button></div>
+      </div>
+      <div class="legend" aria-label="지도 범례"><span><i class="child"></i>아동수당</span><span><i class="gift"></i>상품권</span><span><i class="both"></i>둘 다</span></div>
+      <div id="basemap-status" class="toast basemap-notice" role="status" hidden></div>
+      <div id="toast" class="toast" role="status" hidden></div>
+    </section>
+    <button type="button" id="view-toggle"><svg><use href="#i-list"/></svg><span>가맹점 목록</span></button>
+  </main>
+  <dialog id="info">
+    <form method="dialog"><button type="submit" class="close plain" aria-label="닫기"><svg><use href="#i-x"/></svg></button></form>
+    <h2>데이터 안내</h2>
+    <dl>
+      <dt>아동수당 · 2026.11.19</dt>
+      <dd><a href="https://www.data.go.kr/data/15129267/fileData.do" target="_blank" rel="noopener">공공데이터포털 성남시 가맹점 현황</a></dd>
+      <dd><a href="https://www.shinhancard.com/mob/MOBFM204N/MOBFM204R11.shc" target="_blank" rel="noopener">신한카드 가맹점 조회</a></dd>
+      <dt>성남사랑상품권 · 2026.12.12</dt>
+      <dd><a href="https://www.seongnam.go.kr/ec-pm010203#link" target="_blank" rel="noopener">성남시 성남사랑상품권 가맹점 조회</a></dd>
+    </dl>
+    <p id="coverage"></p>
+    <p>핀은 주소에 대응하는 건물 주변을 표시합니다. 실제 결제 가능 여부는 방문 전에 매장에 확인해 주세요.</p>
+    <p id="coordinates-source"></p>
+  </dialog>
+  <noscript>가맹점 지도를 사용하려면 JavaScript를 활성화해 주세요.</noscript>
+</body>
+</html>
