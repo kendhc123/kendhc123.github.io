@@ -318,10 +318,10 @@ async function load() {
     const response = await fetch("./merchants.json");
     if (!response.ok) throw new Error("Data request failed");
     const data = await response.json();
-    stores = data.rows.map(([name, type, category, district, address, detail, phone, method, mask, lat, lon], id) => ({
+    stores = data.rows.map(([name, type, category, district, address, detail, phone, method, mask, lat, lon, aliases = ""], id) => ({
       id, name, type, category, district, address, detail, phone, method, mask, lat, lon,
       normalName: normalize(name),
-      search: normalize([name, type, category, district, address, detail].join(" ")),
+      search: normalize([name, aliases, type, category, district, address, detail].join(" ")),
     }));
     for (const category of categoryNames) $("category").append(element("option", "", category));
     reportCoverage(data);
