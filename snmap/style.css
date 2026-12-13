@@ -5,7 +5,8 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 [hidden]{display:none!important}
-svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* Keep Leaflet overlay SVGs at their full viewport size. */
+svg:not(:where(.leaflet-pane > svg)){width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .symbols,.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .topbar{height:67px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 23px;background:white;border-bottom:1px solid var(--line);z-index:4}
 .brand{display:flex;gap:11px;align-items:center}
@@ -24,8 +25,8 @@ main{display:grid;grid-template-columns:390px minmax(0,1fr);flex:1;min-height:0;
 .search:focus-within{border-color:var(--green);box-shadow:0 0 0 2px #def0e9}
 .search input{width:100%;outline:0;border:0;background:none;font-size:15px;padding:11px 0}
 .search input:focus-visible{outline:0}
-.segments{display:flex;gap:4px;margin:13px 0 10px;padding:4px;border-radius:9px;background:#eef3f0}
-.segments button{flex:1 1 auto;white-space:nowrap;border:0;border-radius:6px;padding:8px 6px;background:transparent;font-size:14px;font-weight:650;color:var(--muted)}
+.segments{display:flex;overflow-x:auto;gap:4px;margin:13px 0 10px;padding:4px;border-radius:9px;background:#eef3f0}
+.segments button{flex:1 1 auto;white-space:nowrap;border:0;border-radius:6px;padding:10px 5px;background:transparent;font-size:14px;font-weight:650;color:var(--muted)}
 .segments button[aria-pressed=true]{background:#116d5c;color:white;box-shadow:0 1px 3px #123b2728}
 .selects{display:flex;flex-wrap:wrap;gap:7px}
 .selects label{position:relative;max-width:100%}
@@ -84,10 +85,10 @@ select{appearance:none;max-width:100%;padding:7px 28px 7px 10px;font-size:14px;b
 dialog{border:1px solid var(--line);border-radius:16px;padding:25px;max-width:min(440px,calc(100vw - 30px));box-shadow:0 12px 60px #18372e4d}
 dialog::backdrop{background:#153a3273}
 dialog .close{position:absolute;right:10px;top:10px}
-dialog h2{font-size:21px}
-dialog dt{font-weight:750;margin-top:13px}
-dialog dd{margin:4px 0;font-size:14px}
-dialog p{font-size:14px;color:var(--muted);line-height:1.6;margin-top:10px}
+.settings-header h2{font-size:22px}
+#settings-page dt{font-weight:750;margin-top:13px}
+#settings-page dd{margin:4px 0;font-size:14px}
+dialog p,#settings-page p{font-size:14px;color:var(--muted);line-height:1.6;margin-top:10px}
 .leaflet-container a.leaflet-popup-close-button{width:29px;height:29px;padding:4px;font-size:20px}
 @media(max-width:700px){
   .topbar{height:55px;padding:0 11px}
@@ -98,7 +99,7 @@ dialog p{font-size:14px;color:var(--muted);line-height:1.6;margin-top:10px}
   .filters{padding:10px 11px 8px;background:white;z-index:2}
   .filters h2,.intro{display:none}
   .search{min-height:41px}.search input{padding:8px 0;font-size:16px}
-  .segments{margin:7px 0}.segments button{padding:6px 3px}
+  .segments{margin:7px 0}.segments button{padding:9px 3px}
   .selects{gap:5px}
   select{padding-top:5px;padding-bottom:5px}.selects label:after{top:11px}
   .map-panel{flex:1}
@@ -111,3 +112,29 @@ dialog p{font-size:14px;color:var(--muted);line-height:1.6;margin-top:10px}
   #view-toggle{display:flex;position:absolute;bottom:59px;left:50%;transform:translateX(-50%);z-index:550;background:#174a3e;color:white;align-items:center;gap:7px;border:0;border-radius:25px;padding:9px 15px;box-shadow:0 2px 10px #192d2855;white-space:nowrap}
   main.list-view #view-toggle{bottom:14px}
 }
+
+#settings-page{position:fixed;inset:0;z-index:1000;background:#f6faf8;overflow:auto;overscroll-behavior:contain}
+.settings-header,.settings-body{margin:auto;max-width:640px;background:white}
+.settings-header{display:flex;gap:8px;align-items:center;padding:12px 14px;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}
+#settings-back{padding:12px}
+.settings-body{padding:4px 24px 40px;min-height:calc(100dvh - 69px);word-break:keep-all}
+.settings-body a{color:#076150;font-weight:650}
+.settings-body .policy-link{display:flex;justify-content:space-between;text-decoration:none;color:inherit;padding:18px 0;border-top:1px solid var(--line);margin-top:24px}
+.segments button:not([data-mode="0"])[aria-pressed=true]::before{content:"✓";margin-right:3px}
+.segments [data-mode="1"][aria-pressed=true]{background:var(--child)}
+#settings-page summary{padding:16px 0}
+#settings-page details{border-top:1px solid var(--line)}
+#settings-page label{display:block;margin-top:22px;font-weight:700}
+#list-zoom{width:100%;accent-color:var(--green);margin:6px 0}
+.setting-value,.scale{display:flex;align-items:center;justify-content:space-between}
+.setting-value{margin-top:10px;color:var(--green);font-weight:700}
+.scale{color:var(--muted);font-size:13px}
+#settings-page summary{cursor:pointer;font-weight:700}
+#settings-page summary svg{vertical-align:middle;color:var(--green)}
+#settings-page dd{line-height:1.6}
+.map-point.nursing,.legend .nursing,.segments [data-mode="4"][aria-pressed=true]{background:#ae3767}
+.store-icon.nursing,.tag.nursing{background:#ffeaf3;color:#963560}
+.tag.restricted{background:#fff0df;color:#963c00}
+.building-list small{display:block;color:var(--muted);margin-top:3px}
+.popup{max-height:45dvh;overflow-y:auto}
+@media(max-width:360px){.segments button{font-size:13px}.segments{gap:2px}}

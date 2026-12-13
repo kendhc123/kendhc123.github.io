@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8faf9">
-  <meta name="description" content="성남시 아동수당과 성남사랑상품권 가맹점을 한 지도에서 찾아보세요.">
+  <meta name="description" content="성남시 아동수당·성남사랑상품권 가맹점과 수유실을 한 지도에서 찾아보세요.">
   <title>성남 사용처 지도</title>
   <link rel="stylesheet" href="./vendor/leaflet.css">
   <link rel="stylesheet" href="./vendor/maplibre-gl.css">
@@ -19,6 +19,7 @@
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l.6 2.5 1.8.9 2.5-.8 2.1 3.5-1.9 1.8v4.2l1.9 1.8-2.1 3.5-2.5-.8-1.8.9L14 22h-4l-.6-2.5-1.8-.9-2.5.8L3 15.9l1.9-1.8V9.9L3 8.1l2.1-3.5 2.5.8 1.8-.9Z"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
@@ -29,19 +30,19 @@
   </svg>
   <header class="topbar">
     <div class="brand"><span class="brand-icon"><svg><use href="#i-pin"/></svg></span><h1>성남 사용처 지도</h1></div>
-    <button type="button" id="info-button" class="plain"><svg><use href="#i-info"/></svg> 데이터 안내</button>
+    <button type="button" id="settings-button" class="plain"><svg><use href="#i-settings"/></svg> 설정</button>
   </header>
   <main>
-    <aside class="sidebar" aria-label="가맹점 검색 및 결과">
+    <aside class="sidebar" aria-label="장소 검색 및 결과">
       <section class="filters" aria-label="검색 조건">
-        <h2>가맹점 찾기</h2>
-        <p class="intro">아동수당과 성남사랑상품권 사용처를 한곳에서.</p>
+        <h2>성남시에서 찾기</h2>
+        <p class="intro">아동수당·성남사랑상품권 사용처와 수유실</p>
         <label class="search"><svg><use href="#i-search"/></svg><input id="search" type="search" autocomplete="off" aria-label="가맹점 이름, 업종 또는 주소" placeholder="가게 이름, 업종 또는 주소 검색"></label>
-        <div class="segments" role="group" aria-label="결제수단">
+        <div class="segments" role="group" aria-label="결제수단 또는 시설">
           <button type="button" data-mode="0" aria-pressed="true">전체</button>
           <button type="button" data-mode="1" aria-pressed="false">아동수당</button>
           <button type="button" data-mode="2" aria-pressed="false">성남사랑상품권</button>
-          <button type="button" data-mode="3" aria-pressed="false">둘 다</button>
+          <button type="button" data-mode="4" aria-pressed="false">수유실</button>
         </div>
         <div class="selects">
           <label><span class="sr-only">지역</span><select id="district"><option value="">성남시 전체</option><option>분당구</option><option>수정구</option><option>중원구</option></select></label>
@@ -55,32 +56,51 @@
       </section>
     </aside>
     <section class="map-panel" aria-label="지도">
-      <div id="map" aria-label="성남시 가맹점 위치"></div>
+      <div id="map" aria-label="성남시 가맹점 및 수유실 위치"></div>
       <div class="map-label"><svg><use href="#i-layers"/></svg><span id="map-status">성남시 전체</span></div>
       <div class="map-controls">
         <button type="button" id="locate" title="내 위치" aria-label="내 위치"><svg><use href="#i-target"/></svg></button>
         <div class="zoom"><button type="button" id="zoom-in" aria-label="확대">+</button><button type="button" id="zoom-out" aria-label="축소">−</button></div>
       </div>
-      <div class="legend" aria-label="지도 범례"><span><i class="child"></i>아동수당</span><span><i class="gift"></i>상품권</span><span><i class="both"></i>둘 다</span></div>
+      <div class="legend" aria-label="지도 범례"><span><i class="child"></i>아동수당</span><span><i class="gift"></i>상품권</span><span><i class="both"></i>모두 사용 가능</span></div>
+      <div class="legend" id="room-legend" hidden><span><i class="nursing"></i>수유실</span></div>
       <div id="basemap-status" class="toast basemap-notice" role="status" hidden></div>
       <div id="toast" class="toast" role="status" hidden></div>
     </section>
     <button type="button" id="view-toggle"><svg><use href="#i-list"/></svg><span>가맹점 목록</span></button>
   </main>
-  <dialog id="info">
-    <form method="dialog"><button type="submit" class="close plain" aria-label="닫기"><svg><use href="#i-x"/></svg></button></form>
-    <h2>데이터 안내</h2>
+  <section id="settings-page" aria-labelledby="settings-title" hidden>
+    <div class="settings-header">
+      <button id="settings-back" type="button" class="plain" aria-label="뒤로가기"><svg viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg></button>
+      <h2 id="settings-title">설정</h2>
+    </div>
+    <div class="settings-body">
+    <label for="list-zoom">묶음 핀을 누르면 목록을 여는 확대 레벨</label>
+    <p>낮을수록 더 일찍 목록이 열립니다. 같은 위치의 장소는 항상 바로 표시됩니다.</p>
+    <div class="setting-value"><output id="zoom-value" for="list-zoom"></output><button class="plain" id="reset-zoom" type="button">기본값 복원</button></div>
+    <input type="range" min="10" max="17" step="1" id="list-zoom">
+    <div class="scale"><span>즉시 (10)</span><span>건물별 표시 (17)</span></div>
+    <a class="policy-link" href="./privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침 <span aria-hidden="true">↗</span></a>
+    <details>
+    <summary><svg><use href="#i-info"/></svg> 데이터 안내</summary>
     <dl>
-      <dt>아동수당 · 2026.11.19</dt>
+      <dt>아동수당 · <span data-source-date="child">2026.11.19</span></dt>
       <dd><a href="https://www.data.go.kr/data/15129267/fileData.do" target="_blank" rel="noopener">공공데이터포털 성남시 가맹점 현황</a></dd>
       <dd><a href="https://www.shinhancard.com/mob/MOBFM204N/MOBFM204R11.shc" target="_blank" rel="noopener">신한카드 가맹점 조회</a></dd>
-      <dt>성남사랑상품권 · 2026.12.12</dt>
+      <dt>성남사랑상품권 · <span data-source-date="gift">2026.12.12</span></dt>
       <dd><a href="https://www.seongnam.go.kr/ec-pm010203#link" target="_blank" rel="noopener">성남시 성남사랑상품권 가맹점 조회</a></dd>
+      <dt>수유실 · <span id="room-date">불러오는 중</span></dt>
+      <dd><a href="https://www.data.go.kr/data/15084089/fileData.do" target="_blank" rel="noopener">성남시 수유시설 현황</a> · 방문 전 운영 여부를 확인해 주세요.</dd>
+      <dd>건물 위치 보완 · <a href="https://jusoga.com/">주소가</a> · <a href="https://ko.findby.co.kr/details/13250-411334337044-st-652bf19f4e0223ae18083bb9">FindBy</a> · <a href="https://www.seongnam.go.kr/health/ht-cn010401">분당구보건소</a></dd>
+      <dt>성남시 경계 · 2026.10.01</dt>
+      <dd>주황색 점선은 <a href="https://sgis.kostat.go.kr">통계청 SGIS</a>가 공공누리 제1유형으로 개방한 행정동 경계를 <a href="https://github.com/vuski/admdongkor">vuski/admdongkor</a>에서 가공한 자료의 외곽선입니다. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 안내용</dd>
     </dl>
     <p id="coverage"></p>
     <p>핀은 주소에 대응하는 건물 주변을 표시합니다. 실제 결제 가능 여부는 방문 전에 매장에 확인해 주세요.</p>
     <p id="coordinates-source"></p>
-  </dialog>
+    </details>
+    </div>
+  </section>
   <noscript>가맹점 지도를 사용하려면 JavaScript를 활성화해 주세요.</noscript>
 </body>
 </html>
