@@ -22,7 +22,7 @@ const byName = new Intl.Collator("ko-KR").compare;
 const icon = (name) => '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>';
 const categoryNames = ["음식점", "카페·빵집", "식품·편의점", "병원·약국", "교육", "미용·건강", "쇼핑", "생활서비스", "스포츠·여가", "기타"];
 const NURSING = 4;
-const DEFAULT_LIST_ZOOM = 17;
+const DEFAULT_LIST_ZOOM = 13;
 const zoomKey = "snmap.listZoom";
 let listZoom = DEFAULT_LIST_ZOOM;
 let rooms = [];
